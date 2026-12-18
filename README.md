@@ -2,6 +2,10 @@
 
 A full-stack React + Django web application that helps truck drivers choose the safest route based on weather forecasts, load weight, and travel time.
 
+## Live Deployment
+- **Frontend (Vercel):** https://frontend-ritesh-21s.vercel.app/
+- **Backend Healthcheck (Render):** https://bestroutefinder.onrender.com/api/health
+
 ## Architecture
 
 ```
