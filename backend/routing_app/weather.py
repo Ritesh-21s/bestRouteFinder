@@ -15,7 +15,7 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 CACHE_TTL_SECONDS = 900  # 15 minutes
-BATCH_SIZE = 50
+BATCH_SIZE = 100
 MAX_RETRIES = 3
 
 # In-memory TTL cache: (round(lat, 2), round(lon, 2), hour_iso) -> (expires_at, WeatherSample)
@@ -74,7 +74,8 @@ def _fetch_batch(coords: list[tuple[float, float]]) -> list[dict[str, Any]]:
             last_exc = exc
             logger.warning("Open-Meteo batch attempt %d failed: %s", attempt, exc)
             if attempt < MAX_RETRIES:
-                time.sleep(0.4 * attempt)
+                is_rate_limit = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429
+                time.sleep(1.5 * attempt if is_rate_limit else 0.4 * attempt)
 
     raise WeatherError(f"Open-Meteo API failed after {MAX_RETRIES} attempts: {last_exc}")
 
@@ -164,7 +165,7 @@ def fetch_weather_for_checkpoints(
         ]
 
         coord_to_hourly: dict[tuple[float, float], dict[str, list[Any]]] = {}
-        with ThreadPoolExecutor(max_workers=min(6, len(batches))) as pool:
+        with ThreadPoolExecutor(max_workers=min(2, len(batches))) as pool:
             future_map = {pool.submit(_fetch_batch, b): b for b in batches}
             for future in as_completed(future_map):
                 batch_coords = future_map[future]
@@ -215,7 +216,7 @@ def fetch_hourly_series_for_points(
     ]
     all_hourly: list[dict[str, list[Any]]] = [{} for _ in points]
 
-    with ThreadPoolExecutor(max_workers=min(6, len(batches))) as pool:
+    with ThreadPoolExecutor(max_workers=min(2, len(batches))) as pool:
         future_map = {
             pool.submit(_fetch_batch, b): i * BATCH_SIZE for i, b in enumerate(batches)
         }
