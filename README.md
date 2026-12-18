@@ -6,6 +6,9 @@ A full-stack React + Django web application that helps truck drivers choose the 
 - **Frontend (Vercel):** https://frontend-ritesh-21s.vercel.app/
 - **Backend Healthcheck (Render):** https://bestroutefinder.onrender.com/api/health
 
+## Screenshots
+![Seattle to Spokane Route Comparison](docs/screenshots/best-route-between-Seattle,%20WA-and-Spokane,%20WA.png)
+
 ## Architecture
 
 ```
