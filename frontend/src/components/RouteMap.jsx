@@ -92,8 +92,8 @@ export default function RouteMap({
       type: "heatmap",
       paint: {
         "heatmap-weight": ["coalesce", ["get", `h${heatmapHour}`], 0],
-        "heatmap-intensity": 1.1,
-        "heatmap-radius": 28,
+        "heatmap-intensity": 1.4,
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 3, 45, 6, 65, 9, 90],
         "heatmap-opacity": 0.65,
         "heatmap-color": [
           "interpolate",
