@@ -35,6 +35,7 @@ class TestCheckpoints:
 
         assert [cp.mile_marker for cp in cps] == [0.0, 25.0, 50.0, 75.0, 100.0]
         assert [cp.segment_miles for cp in cps] == [25.0, 25.0, 25.0, 25.0, 0.0]
+        assert sum(cp.segment_miles for cp in cps) == pytest.approx(100.0, abs=0.1)
         assert cps[0].eta == dep
         assert cps[1].eta == dep + timedelta(seconds=1800)  # half of first 3600s
         assert cps[2].eta == dep + timedelta(seconds=3600)
@@ -93,6 +94,36 @@ class TestPlanApi:
                 "destination": "Denver, CO",
                 "departure_time": "2026-12-18T12:00:00Z",
                 "load_weight_lb": 0,
+                "interval_miles": 25,
+            },
+            format="json",
+        )
+        assert resp.status_code == 400
+
+    def test_plan_validation_rejects_same_origin_destination(self):
+        client = APIClient()
+        resp = client.post(
+            "/api/plan",
+            {
+                "origin": "Dallas, TX",
+                "destination": "dallas, tx",
+                "departure_time": "2026-12-18T12:00:00Z",
+                "load_weight_lb": 40000,
+                "interval_miles": 25,
+            },
+            format="json",
+        )
+        assert resp.status_code == 400
+
+    def test_plan_validation_rejects_past_departure(self):
+        client = APIClient()
+        resp = client.post(
+            "/api/plan",
+            {
+                "origin": "Dallas, TX",
+                "destination": "Denver, CO",
+                "departure_time": "2020-01-01T12:00:00Z",
+                "load_weight_lb": 40000,
                 "interval_miles": 25,
             },
             format="json",

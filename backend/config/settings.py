@@ -102,6 +102,8 @@ MAPBOX_ACCESS_TOKEN = os.environ.get("MAPBOX_ACCESS_TOKEN", "")
 OPEN_METEO_BASE_URL = os.environ.get(
     "OPEN_METEO_BASE_URL", "https://api.open-meteo.com/v1/forecast"
 )
+WEATHER_MODE = os.environ.get("WEATHER_MODE", "live").lower()
+WEATHER_MOCK_SCENARIO = os.environ.get("WEATHER_MOCK_SCENARIO", "all_low").lower()
 
 LOGGING = {
     "version": 1,

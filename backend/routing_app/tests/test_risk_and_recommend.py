@@ -92,6 +92,12 @@ class TestLoadRules:
         assert res.level == RiskLevel.SEVERE
         assert res.driver_condition == "wind+load"
 
+    def test_same_weather_different_load_weights(self):
+        light = assess_risk(40.0, 0.0, 0.0, 20000)
+        heavy = assess_risk(40.0, 0.0, 0.0, 45000)
+        assert light.level == RiskLevel.HIGH
+        assert heavy.level == RiskLevel.SEVERE
+
 
 def _make_route(
     route_id: str,
@@ -150,3 +156,12 @@ class TestRecommendRoutes:
         assert res.no_safe_route is True
         assert res.recommended_route_id == "2"
         assert "Warning" in res.reason
+
+    def test_tied_zero_severe_and_high_falls_through_to_avg_risk(self):
+        r1 = _make_route("1", 300, [(RiskLevel.MODERATE, 4), (RiskLevel.LOW, 96)])
+        r2 = _make_route("2", 300, [(RiskLevel.MODERATE, 8), (RiskLevel.LOW, 92)])
+        r3 = _make_route("3", 300, [(RiskLevel.HIGH, 10), (RiskLevel.LOW, 90)])
+        res = recommend_routes([r1, r2, r3])
+        assert res.recommended_route_id == "1"
+        assert res.reason.startswith("Lowest average route risk:")
+        assert "0.04 vs 0.08 and 0.20" in res.reason

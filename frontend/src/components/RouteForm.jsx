@@ -76,7 +76,7 @@ export default function RouteForm({ onSubmit, loading }) {
             id="weight-input"
             type="number"
             min="1"
-            step="100"
+            step="any"
             value={loadWeight}
             onChange={(e) => setLoadWeight(e.target.value)}
             required

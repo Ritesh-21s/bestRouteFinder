@@ -131,18 +131,18 @@ def _build_reason(
     else:
         compare_pool = others
 
-    # Find the primary tie-breaker that separated best from compare_pool
-    if any(o.severe_miles > best.severe_miles for o in compare_pool):
-        other_vals = " and ".join(f"{o.severe_miles:.0f}" for o in others)
-        return f"Fewest Severe miles: {best.severe_miles:.0f} vs {other_vals}."
-
-    if any(o.high_miles > best.high_miles for o in compare_pool):
-        other_vals = " and ".join(f"{o.high_miles:.0f}" for o in others)
-        return f"Fewest High-risk miles: {best.high_miles:.0f} vs {other_vals}."
-
-    if any(o.avg_risk > best.avg_risk for o in compare_pool):
-        other_vals = " and ".join(f"{o.avg_risk:.2f}" for o in others)
-        return f"Lowest average route risk: {best.avg_risk:.2f} vs {other_vals}."
+    # Walk criteria in order; pick the first where best is strictly better than every other route
+    criteria = [
+        ("severe_miles", lambda v: f"{v:.0f}", "Fewest Severe miles"),
+        ("high_miles", lambda v: f"{v:.0f}", "Fewest High-risk miles"),
+        ("avg_risk", lambda v: f"{v:.2f}", "Lowest average route risk"),
+        ("duration_minutes", lambda v: f"{v:.0f} min", "Fastest safe route"),
+    ]
+    for attr, fmt, label in criteria:
+        best_val = getattr(best, attr)
+        if all(getattr(o, attr) > best_val for o in compare_pool):
+            other_vals = " and ".join(fmt(getattr(o, attr)) for o in others)
+            return f"{label}: {fmt(best_val)} vs {other_vals}."
 
     other_vals = " and ".join(f"{o.duration_minutes:.0f} min" for o in others)
     return f"Fastest safe route: {best.duration_minutes:.0f} min vs {other_vals}."

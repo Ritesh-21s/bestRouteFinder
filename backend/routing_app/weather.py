@@ -111,6 +111,22 @@ def _nearest_hour_index(times: list[str], target_dt: datetime) -> tuple[int, boo
     return best_idx, False
 
 
+def _mock_weather_sample(
+    idx: int, total: int, scenario: str, eta: datetime
+) -> tuple[WeatherSample, bool]:
+    """Return deterministic weather for WEATHER_MODE=mock scenarios."""
+    ts = _hour_key(eta)
+    if scenario == "all_no_travel":
+        return WeatherSample(60.0, 0.0, 0.0, ts), False
+    if scenario == "one_severe":
+        # First ~1/3 of checkpoints (Route 1) get Severe wind (48 mph); others Low
+        if idx < max(1, total // 3):
+            return WeatherSample(48.0, 0.0, 0.0, ts), False
+        return WeatherSample(10.0, 0.0, 0.0, ts), False
+    # "all_low" or "duration_tie"
+    return WeatherSample(10.0, 0.0, 0.0, ts), False
+
+
 def fetch_weather_for_checkpoints(
     requests_list: list[tuple[float, float, datetime]],
 ) -> list[tuple[WeatherSample, bool]]:
@@ -118,6 +134,13 @@ def fetch_weather_for_checkpoints(
 
     Returns a list of (WeatherSample, forecast_clamped) aligned with requests_list.
     """
+    if getattr(settings, "WEATHER_MODE", "live") == "mock":
+        scenario = getattr(settings, "WEATHER_MOCK_SCENARIO", "all_low")
+        total = len(requests_list)
+        return [
+            _mock_weather_sample(i, total, scenario, eta)
+            for i, (_, _, eta) in enumerate(requests_list)
+        ]
     now = time.time()
     results: list[tuple[WeatherSample, bool] | None] = [None] * len(requests_list)
     missing_indices: list[int] = []

@@ -85,7 +85,6 @@ def geocode_query(query: str, limit: int = 5) -> list[dict[str, Any]]:
         "access_token": token,
         "limit": limit,
         "types": "place,postcode,address,locality,region",
-        "country": "us,ca,mx",
     }
     try:
         with httpx.Client(timeout=10.0) as client:
