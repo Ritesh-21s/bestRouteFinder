@@ -67,13 +67,14 @@ class TestPlanApi:
             for _ in reqs
         ]
 
+        future_dep = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
         client = APIClient()
         resp = client.post(
             "/api/plan",
             {
                 "origin": "Dallas, TX",
                 "destination": "Denver, CO",
-                "departure_time": "2026-12-18T12:00:00Z",
+                "departure_time": future_dep,
                 "load_weight_lb": 42000,
                 "interval_miles": 25,
             },
